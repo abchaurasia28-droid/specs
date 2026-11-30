@@ -18,7 +18,7 @@
       "key": "policies.requests",
       "type": "raw",
       "default": "TWO_REQS",
-      "doc": "the requests in play, as a Set[int] numbered from 1. TWO_REQS is enough for one compound to be admitted while another is mid-admission when the session retires; THREE_REQS is kept under quint test."
+      "doc": "the requests in play, as a Set[int] numbered from 1. TWO_REQS is enough for one compound to be admitted while another is mid-admission when the session retires; THREE_REQS is kept under quint test. A corpus meant for replay should use TWO_REQS, which is what a replay harness written for two requests reads, and batches of at least 15 steps: with two requests every walk reaches FREED within 15 steps, and a shorter batch can end with a request still holding its reference, which such a harness rejects."
     }
   }
 }

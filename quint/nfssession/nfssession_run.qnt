@@ -6,7 +6,10 @@
 // `quint verify` execute:
 //
 //   quint run    nfssession_run.qnt --main=nfssessionRef --invariant=inv
-//   quint verify nfssession_run.qnt --main=nfssessionRef --invariant=inv --max-steps=12
+//   quint verify nfssession_run.qnt --main=nfssessionRef --invariant=inv --max-steps=15
+//
+// With two requests every walk reaches FREED within 15 steps, so a bound of 15
+// covers every reachable state.
 //
 //   nfssessionRef    two requests.  Enough for one request to be admitted
 //                    while the other is mid-admission when the session

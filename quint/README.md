@@ -6,11 +6,13 @@ SPDX-License-Identifier: MIT
 
 # The models
 
-Eight models live under this directory. Each one is an oracle for a protocol:
-given a request and the state the earlier requests left behind, it says what a
-conformant server must answer. Nothing here talks to a server. The build
-random-walks each model to produce traces, and a replay harness sends those
-traces to a real server and compares every reply with what the model predicted.
+Eight models live under this directory. Seven of them are oracles for a
+protocol: given a request and the state the earlier requests left behind, each
+says what a conformant server must answer. The eighth, nfssession, predicts a
+server's session bookkeeping rather than its replies. Nothing here talks to a
+server. The build random-walks each model to produce traces, and a replay
+harness sends those traces to a real server and compares every reply with what
+the model predicted.
 
 This page is the map: what each model covers, the shape they all share, and how
 a model becomes a trace. The detail lives in the header comments of the `.qnt`
@@ -54,10 +56,11 @@ lists, maps (`K -> V`), records and tagged unions taken apart with `match`.
 
 ## The shape every model shares
 
-**The reply is in the state.** Every step writes the request it made and the
-reply the standard requires into a variable called `lastOp`. A trace is the
-sequence of states, so it is also the sequence of requests and expected replies,
-and `lastOp` is the only thing a replay harness has to read.
+**The reply is in the state.** Every step of every model but nfssession writes
+the request it made and the reply the standard requires into a variable called
+`lastOp`. A trace is the sequence of states, so it is also the sequence of
+requests and expected replies, and `lastOp` is the only thing a replay harness
+has to read.
 
 **A pure evaluator and a thin generator.** What the server does is a
 deterministic pure function of the state and the request: `evalCompound` in
@@ -74,12 +77,12 @@ and apply it. That is why the larger models are split the same way:
 The smb2 model has no filesystem of its own. It imports `nfs/nfs4_fs.qnt`, and
 nothing else from NFS.
 
-**Step flavours.** Each model has a mixed `step` and a set of narrower ones
-(`stepLease`, `stepNamespace`, `stepNotify`, and so on). A flavour is a
-different mix of the same actions, chosen with `--step`, so that a walk of a few
-dozen steps stays in one area long enough to reach its deep states. An action
-listed twice inside an `any` is drawn twice as often; that is the weighting
-mechanism, not a mistake.
+**Step flavours.** Each model but nfssession, which has only `step`, has a
+mixed `step` and a set of narrower ones (`stepLease`, `stepNamespace`,
+`stepNotify`, and so on). A flavour is a different mix of the same actions,
+chosen with `--step`, so that a walk of a few dozen steps stays in one area
+long enough to reach its deep states. An action listed twice inside an `any` is
+drawn twice as often; that is the weighting mechanism, not a mistake.
 
 Changing which actions a flavour contains reshuffles every seeded draw made
 through it, and so rewrites that flavour's whole corpus. This is why some
