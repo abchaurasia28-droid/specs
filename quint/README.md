@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 # The models
 
-Seven models live under this directory. Each one is an oracle for a protocol:
+Eight models live under this directory. Each one is an oracle for a protocol:
 given a request and the state the earlier requests left behind, it says what a
 conformant server must answer. Nothing here talks to a server. The build
 random-walks each model to produce traces, and a replay harness sends those
@@ -25,6 +25,7 @@ files, which are long on purpose and are the place to go next.
 | [`s3/`](s3/) | `s3` | one HTTP request | AWS S3 API Reference, RFC 9110 |
 | [`nfsaux/`](nfsaux/) | `nfsaux` | one RPC to one of four programs | RFC 1833, RFC 1813 Appendices I and II |
 | [`nfsdrc/`](nfsdrc/) | `nfsdrc` | one RPC, a retransmit, or a transport event | RFC 1813, RFC 7530, RFC 8881 Section 2.10.6 |
+| [`nfssession/`](nfssession/) | `nfssession` | one request's step, or a session event | RFC 8881 Sections 2.10, 18.37, 18.46 |
 
 `nfs3/` and `nfs4/` hold only a `corpus.schema.json` each. The two NFS models
 are separate families for the build but share the `nfs/` directory.
@@ -269,6 +270,15 @@ The duplicate-request caches of NFSv3 and NFSv4.0: a retransmit must be
 answered from the cache and nothing else may be. See
 [`nfsdrc/README.md`](nfsdrc/README.md), which is also the gentlest
 introduction to how a model here is put together.
+
+### nfssession
+
+One NFSv4.1 session and the requests using it: admission against
+DESTROY_SESSION and the other ways a session retires, and when its memory may
+go. Unlike the others it predicts no replies. Its state is the session's
+bookkeeping and a harness replays it against the server's session code
+in-process. It has no `lastOp`. See
+[`nfssession/README.md`](nfssession/README.md).
 
 ## Running a model by hand
 
